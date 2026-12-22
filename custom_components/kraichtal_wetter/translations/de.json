@@ -189,6 +189,9 @@
       "station_today_press_min": {
         "name": "Station heute Luftdruck min"
       },
+      "last_measurement": {
+        "name": "Letzte Messung"
+      },
       "api_status": {
         "name": "API-Status"
       }

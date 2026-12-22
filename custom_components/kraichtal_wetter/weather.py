@@ -19,14 +19,10 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from . import KraichtalWetterConfigEntry
+from .const import API_TIME_ZONE
 from .entity import device_info
 
 _LOGGER = logging.getLogger(__name__)
-
-# The API states its times in Europe/Berlin, whatever the Home Assistant
-# instance is set to (see docs/API.md), so the hourly labels are read in that
-# zone rather than the local one.
-API_TIME_ZONE = dt_util.get_time_zone("Europe/Berlin")
 
 _HOUR = timedelta(hours=1)
 

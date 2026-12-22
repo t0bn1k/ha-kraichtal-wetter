@@ -209,7 +209,7 @@ custom_components/kraichtal_wetter/
 ├── coordinator.py       # KraichtalWetterClient (HTTP)
 ├── diagnostics.py       # Diagnose-Download am Config-Entry, Key redigiert
 ├── entity.py            # device_info() — das eine Gerät aller Entitäten
-├── sensor.py            # 28 Sensoren (Messwerte, Prognosen) + Diagnose-Sensor API-Status
+├── sensor.py            # 28 Sensoren (Messwerte, Prognosen), Letzte Messung + Diagnose-Sensor API-Status
 ├── weather.py           # WeatherEntity + Forecast
 ├── icons.json           # Icons der Sensoren, je translation_key
 ├── strings.json         # Quelle der UI-Texte (nicht zur Laufzeit geladen)

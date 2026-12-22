@@ -37,6 +37,7 @@ Anzeigenamen und Entity-IDs folgen der eingestellten Home-Assistant-Sprache; die
 | `sensor.kraichtal_wetter_station_heute_wind_max` | Station heute Wind max | `station_today.wind_max` |
 | `sensor.kraichtal_wetter_station_heute_luftdruck_max` | Station heute Luftdruck max | `station_today.press_max` |
 | `sensor.kraichtal_wetter_station_heute_luftdruck_min` | Station heute Luftdruck min | `station_today.press_min` |
+| `sensor.kraichtal_wetter_letzte_messung` | Letzte Messung (Zeitpunkt) | `obs_date` + `obs_time` |
 | `sensor.kraichtal_wetter_api_status` | API-Status (Diagnose) | – |
 
 Was die Felder laut API bedeuten und was die API darüber hinaus anbietet, steht in [`API.md`](https://github.com/t0bn1k/ha-kraichtal-wetter/blob/main/docs/API.md).
@@ -67,6 +68,17 @@ In der Oberfläche erscheinen die Attribute übersetzt („Quelle“, „Uhrzeit
 Der **API-Status** ist als Diagnose-Entität eingestuft und steht bei einem erfolgreichen Abruf auf `ok`. Schlägt ein Abruf fehl, zeigt er stattdessen den Grund — etwa den Klartext der API oder die Bedeutung des HTTP-Status. Er bleibt dabei bewusst verfügbar, während die übrigen Entitäten auf „nicht verfügbar“ gehen: Genau dann ist die Ursache interessant.
 
 Ausnahme: Ist die API schon beim Start von Home Assistant nicht erreichbar, ist auch der API-Status „nicht verfügbar“, bis die Einrichtung gelingt. Home Assistant versucht es von selbst weiter und zeigt den Grund so lange unter `Einstellungen → Geräte & Dienste` an der Integration; auch die Diagnosedatei enthält ihn.
+
+## Veraltete Messwerte erkennen
+
+Der API-Status sagt nur, dass die API antwortet, nicht, wie frisch die Messwerte sind. Das zeigt **Letzte Messung**. Diese Bedingung trifft zu, wenn die letzte Messung über eine Stunde her ist oder kein Zeitpunkt vorliegt:
+
+```yaml
+condition: template
+value_template: >
+  {% set t = states('sensor.kraichtal_wetter_letzte_messung') | as_datetime(none) %}
+  {{ t is none or now() - t > timedelta(hours=1) }}
+```
 
 ## Abfrageintervall und API-Key
 

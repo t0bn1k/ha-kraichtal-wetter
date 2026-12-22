@@ -1,4 +1,12 @@
+from homeassistant.util import dt as dt_util
+
 DOMAIN = "kraichtal_wetter"
+
+# The API states its times in Europe/Berlin, whatever the Home Assistant
+# instance is set to (see docs/API.md), so its labels and clock times are read
+# in that zone rather than the local one.
+API_TIME_ZONE = dt_util.get_time_zone("Europe/Berlin")
+
 CONF_API_URL = "api_url"
 CONF_API_KEY = "key"
 CONF_SCAN_INTERVAL = "scan_interval"

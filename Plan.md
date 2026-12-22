@@ -26,6 +26,8 @@ Dieses Dokument hält **Reihenfolge, Stand und Entscheidungen** fest. Was die AP
 | 18 | Fehler aus der Durchsicht vom 22.12.2026 | veröffentlicht | 0.13.3 |
 | 19 | Key-Verwaltung: Reconfigure, verdeckte Eingabe | veröffentlicht | 0.14.0 |
 | 20 | Außentemperatur nur aus Messwerten, `icons.json` | veröffentlicht | 0.14.0 |
+| 21 | Fehlerhafte API-Werte abfangen | umgesetzt, Release offen | – |
+| 22 | Sensor „Letzte Messung“ | umgesetzt, Release offen | – |
 | – | ETag / `If-None-Match` | verworfen | – |
 
 ## 1. Niederschlag und Prognose-Sensoren korrigieren
@@ -306,6 +308,23 @@ Der Betreiber hat am 17.09.2026 auf unsere Anregung hin zugesagt, neben `label` 
 - [x] Fehlt `temp_source`, bleibt der Wert. Für `feels_like` und die übrigen Felder nennt die API keine Quelle, sie bleiben unverändert
 - [x] Icons der Sensoren in `icons.json`; das Zustandsattribut `icon` entfällt dadurch (#24)
 - [x] Release 0.14.0 (22.12.2026)
+
+## 21. Fehlerhafte API-Werte abfangen
+
+**Warum:** Vorsorge, in echt nicht beobachtet. Text statt Zahl ließ den betroffenen Sensor beim Start bis zum nächsten Neuladen ausfallen, ein unerwartetes `icon` die ganze Wetter-Entität, ein unmögliches Datum in `meta.generated` beide Vorhersagen.
+
+- [x] Unbrauchbare Zahl ergibt „unbekannt“, die übrigen Entitäten bleiben
+- [x] `icon`, das kein Text ist, ergibt eine unbekannte Wetterlage; unmögliches Datum fällt auf die aktuelle Zeit zurück
+- [ ] Release
+
+## 22. Sensor „Letzte Messung“
+
+**Warum:** Der API-Status sagt nur, dass die API antwortet, nicht, wie frisch die Messwerte sind. Datum und Uhrzeit der Messung lagen nur als zwei Texte vor, eine Automation „Werte älter als eine Stunde“ ging damit nicht ohne Weiteres.
+
+- [x] `obs_date` und `obs_time` als ein Zeitpunkt (`timestamp`), Zone `Europe/Berlin`; die beiden Textsensoren bleiben
+- Was die API bei einem Ausfall der Station in `obs_date`/`obs_time` liefert, steht nicht in ihrer Doku. Die Beispielbedingung behandelt deshalb auch einen fehlenden Zeitpunkt als veraltet
+- [x] Doppelte Stunde im Oktober: die spätere, sofern sie nicht nach der Antwort liegt
+- [ ] Release
 
 ## Verworfen
 
