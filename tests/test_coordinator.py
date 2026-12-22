@@ -6,7 +6,8 @@ import logging
 from unittest.mock import MagicMock
 
 import pytest
-from aiohttp import ClientConnectionError, ContentTypeError
+from aiohttp import ClientConnectionError, ContentTypeError, web
+from aiohttp.test_utils import TestServer
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from homeassistant.core import HomeAssistant
@@ -103,7 +104,7 @@ async def test_http_errors(
     ("exc", "message"),
     [
         (ClientConnectionError("down"), "Update failed: down"),
-        (TimeoutError(), "Update failed: "),
+        (TimeoutError(), "Timeout after 10 s"),
         (
             ContentTypeError(MagicMock(real_url=DEFAULT_API_URL), (), status=200, message="text/html"),
             "API returned no JSON",
@@ -118,6 +119,40 @@ async def test_transport_errors(
     with pytest.raises(UpdateFailed) as err:
         await _client(hass).async_update()
     assert str(err.value) == message
+
+
+@pytest.mark.parametrize("status", [301, 302, 303, 307, 308])
+async def test_redirect_never_forwards_the_key(
+    hass: HomeAssistant, socket_enabled: None, status: int
+) -> None:
+    """aiohttp would carry X-API-Key along to the redirect's target.
+
+    Runs against real local servers: aioclient_mock does not follow redirects,
+    so it would pass with or without the guard.
+    """
+    received: list[str | None] = []
+
+    async def target(request: web.Request) -> web.Response:
+        received.append(request.headers.get("X-API-Key"))
+        return web.json_response({"ok": True})
+
+    target_app = web.Application()
+    target_app.router.add_get("/", target)
+
+    async with TestServer(target_app) as other_host:
+
+        async def redirect(request: web.Request) -> web.Response:
+            assert request.headers["X-API-Key"] == API_KEY
+            return web.Response(status=status, headers={"Location": str(other_host.make_url("/"))})
+
+        api_app = web.Application()
+        api_app.router.add_get("/", redirect)
+        async with TestServer(api_app) as api:
+            with pytest.raises(UpdateFailed) as err:
+                await _client(hass, str(api.make_url("/"))).async_update()
+
+    assert received == []
+    assert str(err.value) == f"HTTP {status}: unexpected redirect"
 
 
 @pytest.mark.parametrize(

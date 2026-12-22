@@ -168,7 +168,8 @@ def _hourly_datetimes(generated: datetime, labels: list[object]) -> list[datetim
 
 
 async def async_setup_entry(hass, entry: KraichtalWetterConfigEntry, async_add_entities):
-    async_add_entities([KraichtalWetterWeather(entry.runtime_data, entry)], True)
+    # No update_before_add, see sensor.py: it would cost an extra API request.
+    async_add_entities([KraichtalWetterWeather(entry.runtime_data, entry)])
 
 
 class KraichtalWetterWeather(CoordinatorEntity, WeatherEntity):
