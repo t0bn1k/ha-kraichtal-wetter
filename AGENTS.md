@@ -210,6 +210,7 @@ custom_components/kraichtal_wetter/
 ├── entity.py            # device_info() — das eine Gerät aller Entitäten
 ├── sensor.py            # 28 Sensoren (Messwerte, Prognosen) + Diagnose-Sensor API-Status
 ├── weather.py           # WeatherEntity + Forecast
+├── icons.json           # Icons der Sensoren, je translation_key
 ├── strings.json         # Quelle der UI-Texte (nicht zur Laufzeit geladen)
 ├── translations/        # de.json + en.json — das lädt HA tatsächlich
 └── brand/               # 4 Brand-Icons (icon + @2x + dark_*), lokale Auslieferung seit HA 2026.3
