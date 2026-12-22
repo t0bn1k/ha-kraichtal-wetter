@@ -5,12 +5,14 @@ from __future__ import annotations
 import json
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from homeassistant.components.diagnostics import REDACTED
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from .conftest import API_KEY, setup_entry
+from .conftest import API_KEY, respond_with, setup_entry
 from custom_components.kraichtal_wetter.const import DEFAULT_API_URL, DOMAIN
 from custom_components.kraichtal_wetter.diagnostics import (
     async_get_config_entry_diagnostics,
@@ -62,6 +64,23 @@ async def test_key_only_in_stored_url(hass: HomeAssistant, mock_api) -> None:
     assert result["request"]["url"] == f"{DEFAULT_API_URL}?pretty=1"
     assert result["entry"]["data"]["api_url"] == f"{DEFAULT_API_URL}?pretty=1"
     assert result["coordinator"]["last_exception"]["message"] == f"echo of {REDACTED}"
+    assert API_KEY not in json.dumps(result)
+
+
+async def test_after_failed_setup(
+    hass: HomeAssistant, config_entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """API down at startup: no runtime_data yet, but the reason is needed."""
+    respond_with(aioclient_mock, json={"ok": False, "error": f"echo of {API_KEY}"})
+    await setup_entry(hass, config_entry)
+    assert config_entry.state is ConfigEntryState.SETUP_RETRY
+
+    result = await async_get_config_entry_diagnostics(hass, config_entry)
+
+    assert result["entry"]["state"] == "setup_retry"
+    assert result["entry"]["reason"] == f"echo of {REDACTED}"
+    assert result["coordinator"] is None
+    assert result["api"] is None
     assert API_KEY not in json.dumps(result)
 
 

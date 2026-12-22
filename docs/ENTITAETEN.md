@@ -66,6 +66,8 @@ In der Oberfläche erscheinen die Attribute übersetzt („Quelle“, „Uhrzeit
 
 Der **API-Status** ist als Diagnose-Entität eingestuft und steht bei einem erfolgreichen Abruf auf `ok`. Schlägt ein Abruf fehl, zeigt er stattdessen den Grund — etwa den Klartext der API oder die Bedeutung des HTTP-Status. Er bleibt dabei bewusst verfügbar, während die übrigen Entitäten auf „nicht verfügbar“ gehen: Genau dann ist die Ursache interessant.
 
+Ausnahme: Ist die API schon beim Start von Home Assistant nicht erreichbar, ist auch der API-Status „nicht verfügbar“, bis die Einrichtung gelingt. Home Assistant versucht es von selbst weiter und zeigt den Grund so lange unter `Einstellungen → Geräte & Dienste` an der Integration; auch die Diagnosedatei enthält ihn.
+
 ## Abfrageintervall und API-Key
 
 - Das Abfrageintervall lässt sich über `⋯ → Optionen` ändern, **mindestens 300 Sekunden**. Die API hält ihre Antwort serverseitig fünf Minuten vor; häufigere Abfragen liefern dieselben Daten und belasten nur den Betreiber. Ein niedrigerer Wert wird abgelehnt, ein früher gespeicherter beim Start auf 300 Sekunden angehoben. Ein geänderter Wert gilt sofort, ohne Neustart.

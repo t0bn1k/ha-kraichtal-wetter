@@ -1,6 +1,6 @@
 # Plan
 
-Stand: 04.11.2026 · veröffentlicht: 0.13.2 · API v1.5
+Stand: 22.12.2026 · veröffentlicht: 0.13.3 · API v1.5
 
 Dieses Dokument hält **Reihenfolge, Stand und Entscheidungen** fest. Was die API liefert, steht in [`docs/API.md`](docs/API.md) — dort nachsehen, bevor ein Punkt umgesetzt wird (siehe `AGENTS.md`). Erledigtes abhaken und die Version dazuschreiben.
 
@@ -23,7 +23,7 @@ Dieses Dokument hält **Reihenfolge, Stand und Entscheidungen** fest. Was die AP
 | 15 | Tagesvorhersage heute/morgen als Sensoren | veröffentlicht | 0.13.0 |
 | 16 | README für Anwender, HACS-Standardkatalog | veröffentlicht | 0.13.1 |
 | 17 | Vorbereitung auf den Marketplace (HA 2026.11) | veröffentlicht | 0.13.2 |
-| 18 | Fehler aus der Durchsicht vom 22.12.2026 (#20) | umgesetzt, Release offen | – |
+| 18 | Fehler aus der Durchsicht vom 22.12.2026 | veröffentlicht | 0.13.3 |
 | 19 | Key-Verwaltung: Reconfigure, verdeckte Eingabe | umgesetzt, Release offen | – |
 | – | ETag / `If-None-Match` | verworfen | – |
 
@@ -285,7 +285,8 @@ Der Betreiber hat am 17.09.2026 auf unsere Anregung hin zugesagt, neben `label` 
 - [x] Ein Abruf beim Start statt drei (`update_before_add` entfernt)
 - [x] Diagnose-Download auch nach gescheiterter Einrichtung
 - [x] Zeitüberschreitung im API-Status benennen
-- [ ] Release
+- [x] 117 Tests grün gegen 2026.9.3 und 2026.3.1
+- [x] Release 0.13.3 (22.12.2026)
 
 ## 19. Key-Verwaltung: Reconfigure, verdeckte Eingabe
 

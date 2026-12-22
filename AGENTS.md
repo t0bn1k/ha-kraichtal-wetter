@@ -63,14 +63,14 @@ Wenn eine neue Funktion eine bisher ungenutzte Sektion braucht, gehört sie in `
 
 ## CI / Release
 
-- `.github/workflows/release.yml` — Tag `v*.*.*` erzeugt GitHub Release mit automatisch extrahiertem Changelog-Eintrag.
+- `.github/workflows/release.yml` — Tag `v*.*.*` erzeugt GitHub Release mit automatisch extrahiertem Changelog-Eintrag. Bricht ab, wenn `manifest.json` eine andere Version trägt als der Tag oder der CHANGELOG-Eintrag fehlt. `ncipollo/release-action` ist auf einen Commit festgelegt, weil der Job Schreibrechte hat; Dependabot hebt ihn an.
 - `.github/workflows/validate.yml` — HACS-Action und Hassfest (Push auf `main`, PR, nächtlich). Voraussetzung für den HACS-Standardkatalog (aufgenommen am 19.10.2026) — wer dort rot wird, riskiert die Aufnahme.
 - `.github/workflows/tests.yml` — ruff und pytest gegen den Pin, dazu pytest gegen die Mindestversion aus `hacs.json` (Push auf `main`, PR). Push ist auf `main` beschränkt, weil Branches ihren Lauf über den PR bekommen — sonst liefe jeder PR-Commit doppelt.
 - `.github/workflows/tests-latest.yml` — pytest wöchentlich (und auf Zuruf) gegen die neueste Plugin-Version, siehe „Tests → Versionen". Bewusst ein eigener Workflow: Rot heißt dort „nächste HA-Version bricht etwas", rot bei „Tests" heißt immer „`main` ist kaputt".
 - `.github/dependabot.yml` — nur GitHub Actions, wöchentlich, kein Auto-Merge. `requirements_test.txt` bleibt bewusst Handarbeit: Das Plugin veröffentlicht auch Versionen, die HA-Betas pinnen (0.13.358–0.13.362 = 2026.9.0b0–b6), und Dependabot würde den Test-Pin in einer Betawoche auf eine Beta heben.
 - `.github/ISSUE_TEMPLATE/` — Issue-Forms für Fehlerberichte und Funktionswünsche, mit Verweis auf den Diagnose-Sensor **API-Status** bzw. `docs/API.md`.
 
-Beim Release: `manifest.json` (`version`) und der CHANGELOG-Eintrag müssen zur Tag-Version passen, sonst greift die Changelog-Extraktion in `release.yml` nicht.
+Beim Release: `manifest.json` (`version`) und der CHANGELOG-Eintrag müssen zur Tag-Version passen, sonst bricht `release.yml` ab, bevor ein Release entsteht.
 
 ### Release mit dem Skill `/release`
 
