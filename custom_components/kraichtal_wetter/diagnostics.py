@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from homeassistant.components.diagnostics import REDACTED, async_redact_data
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from . import KraichtalWetterConfigEntry
 from .const import CONF_API_KEY, CONF_API_URL, DEFAULT_API_URL
@@ -31,11 +33,32 @@ def _redactor(api_key: str | None):
     return redact
 
 
+def _coordinator_info(
+    coordinator: DataUpdateCoordinator[dict], redact: Callable[[str], str]
+) -> dict[str, Any]:
+    last_exception = coordinator.last_exception
+    update_interval = coordinator.update_interval
+    return {
+        "last_update_success": coordinator.last_update_success,
+        "update_interval_seconds": update_interval.total_seconds() if update_interval else None,
+        "last_exception": (
+            None
+            if last_exception is None
+            else {
+                "type": type(last_exception).__name__,
+                "message": redact(str(last_exception)),
+            }
+        ),
+    }
+
+
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: KraichtalWetterConfigEntry
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
-    coordinator = entry.runtime_data
+    # Only set once the first refresh succeeded. A failed setup is exactly when
+    # someone downloads the diagnostics, so its absence must not break them.
+    coordinator = getattr(entry, "runtime_data", None)
 
     # Versions before 0.4.4 stored the key in the URL's query string. Run it
     # through the splitter the client uses rather than trusting or dropping it:
@@ -65,12 +88,12 @@ async def async_get_config_entry_diagnostics(
         for name, value in entry_data.items()
     }
 
-    last_exception = coordinator.last_exception
-    update_interval = coordinator.update_interval
-
     return {
         "entry": {
             "version": entry.version,
+            "state": entry.state.value,
+            # Why the setup failed; the only trace of it without a coordinator.
+            "reason": redact(entry.reason) if entry.reason else None,
             "data": entry_data,
             "options": dict(entry.options),
         },
@@ -82,26 +105,13 @@ async def async_get_config_entry_diagnostics(
             "key_in_url": url_key is not None,
             "sections": list(REQUESTED_SECTIONS),
         },
-        "coordinator": {
-            "last_update_success": coordinator.last_update_success,
-            "update_interval_seconds": (
-                update_interval.total_seconds() if update_interval else None
-            ),
-            "last_exception": (
-                None
-                if last_exception is None
-                else {
-                    "type": type(last_exception).__name__,
-                    "message": redact(str(last_exception)),
-                }
-            ),
-        },
+        "coordinator": _coordinator_info(coordinator, redact) if coordinator else None,
         # Weather data carries nothing personal, but the redaction runs over it
         # too: it costs nothing, and a field the API may add later cannot then
         # quietly carry the key into a bug report.
         "api": (
             async_redact_data(coordinator.data, TO_REDACT)
-            if isinstance(coordinator.data, dict)
-            else coordinator.data
+            if coordinator and isinstance(coordinator.data, dict)
+            else None
         ),
     }

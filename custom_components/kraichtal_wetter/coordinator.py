@@ -82,9 +82,19 @@ class KraichtalWetterClient:
 
     async def async_get_data(self) -> dict[str, Any]:
         async with self._session.get(
-            self._api_url, headers=self._headers, timeout=REQUEST_TIMEOUT
+            self._api_url,
+            headers=self._headers,
+            timeout=REQUEST_TIMEOUT,
+            # aiohttp drops only `Authorization` when a redirect leaves the
+            # host; a custom header like ours would travel along and hand the
+            # key to whoever the redirect points at.
+            allow_redirects=False,
         ) as response:
             response.raise_for_status()
+            # raise_for_status() lets 3xx pass. The target stays out of the
+            # message: it is not ours to vouch for and may echo the request.
+            if 300 <= response.status < 400:
+                raise UpdateFailed(f"HTTP {response.status}: unexpected redirect")
             data = await response.json()
 
         if not isinstance(data, dict):
@@ -132,6 +142,10 @@ class KraichtalWetterClient:
             raise UpdateFailed(
                 f"HTTP {err.status}: {meaning}" if meaning else f"HTTP error {err.status}"
             ) from None
+        except TimeoutError:
+            # Usually carries no text at all, which left the API status sensor
+            # at a bare "Update failed: ".
+            raise UpdateFailed(f"Timeout after {REQUEST_TIMEOUT.total} s") from None
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Kraichtal Wetter update failed: %s", err)
             raise UpdateFailed(f"Update failed: {err}") from None

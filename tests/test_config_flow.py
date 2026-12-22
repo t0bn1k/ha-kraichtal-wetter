@@ -47,6 +47,7 @@ async def test_user_creates_entry(hass: HomeAssistant, mock_api: AiohttpClientMo
         ({"status": 401}, "invalid_auth"),
         ({"status": 403}, "invalid_auth"),
         ({"status": 500}, "cannot_connect"),
+        ({"status": 302}, "cannot_connect"),
         ({"exc": ClientConnectionError()}, "cannot_connect"),
         ({"exc": TimeoutError()}, "cannot_connect"),
         ({"json": {"ok": False, "error": "x"}}, "cannot_connect"),

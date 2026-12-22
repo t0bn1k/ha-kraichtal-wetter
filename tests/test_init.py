@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import logging
+from datetime import timedelta
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from homeassistant.config_entries import ConfigEntryState
@@ -14,6 +18,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.util import dt as dt_util
 
 from .conftest import API_KEY, setup_entry
 from custom_components.kraichtal_wetter.const import (
@@ -46,6 +51,21 @@ async def test_setup_and_unload(hass: HomeAssistant, config_entry: MockConfigEnt
 
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     assert config_entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_setup_requests_the_api_once(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_api: AiohttpClientMocker
+) -> None:
+    """Adding the entities must not ask the API again.
+
+    Up to 0.13.2 they were added with update_before_add: one more request
+    right away and another when the coordinator's 10 s debouncer ran out.
+    """
+    await setup_entry(hass, config_entry)
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=30))
+    await hass.async_block_till_done()
+
+    assert mock_api.call_count == 1
 
 
 async def test_device_links_the_website_never_the_api(

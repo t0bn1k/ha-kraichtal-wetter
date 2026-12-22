@@ -324,7 +324,9 @@ async def async_setup_entry(hass, entry: KraichtalWetterConfigEntry, async_add_e
         KraichtalWetterSensor(coordinator, entry, description) for description in SENSOR_TYPES
     ]
     entities.append(KraichtalWetterApiStatusSensor(coordinator, entry))
-    async_add_entities(entities, True)
+    # No update_before_add: the first refresh has already run, and for a
+    # CoordinatorEntity it would request another one from the API.
+    async_add_entities(entities)
 
 
 def _resolve_value(data: object, section: str, key: str):
