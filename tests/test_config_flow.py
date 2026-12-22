@@ -1,4 +1,4 @@
-"""Setup, reauth and options flows."""
+"""Setup, reauth, reconfigure and options flows."""
 
 from __future__ import annotations
 
@@ -93,12 +93,11 @@ async def test_user_rejects_short_interval(hass: HomeAssistant, mock_api: Aiohtt
 async def test_user_single_instance(
     hass: HomeAssistant, config_entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """A second setup aborts before it asks the API anything."""
+    """A second setup aborts before it shows a form or asks the API anything."""
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"key": API_KEY})
 
     assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "already_configured"
+    assert result["reason"] == "single_instance_allowed"
     assert aioclient_mock.call_count == 0
 
 
@@ -125,6 +124,59 @@ async def test_reauth(
     assert config_entry.data == {"key": "new-key", "api_url": DEFAULT_API_URL}
     _method, _url, _data, headers = aioclient_mock.mock_calls[-1]
     assert headers == {"X-API-Key": "new-key"}
+
+
+async def test_reconfigure(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, api_response
+) -> None:
+    """The key can be replaced while the old one still works."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=DOMAIN,
+        version=2,
+        data={"key": API_KEY, "api_url": DEFAULT_API_URL, CONF_SCAN_INTERVAL: 600},
+        options={CONF_SCAN_INTERVAL: 900},
+    )
+    entry.add_to_hass(hass)
+    respond_with(aioclient_mock, json=api_response)
+    await setup_entry(hass, entry)
+
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["step_id"] == "reconfigure"
+    # The form must not carry the stored key to the browser.
+    (field,) = result["data_schema"].schema
+    assert field.default is vol.UNDEFINED
+    assert not field.description
+
+    respond_with(aioclient_mock, status=403)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"key": "wrong"})
+    assert result["errors"] == {"base": "invalid_auth"}
+    assert entry.data["key"] == API_KEY
+
+    respond_with(aioclient_mock, json=api_response)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"key": " new-key\n"})
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data == {"key": "new-key", "api_url": DEFAULT_API_URL, CONF_SCAN_INTERVAL: 600}
+    assert entry.options == {CONF_SCAN_INTERVAL: 900}
+    _method, _url, _data, headers = aioclient_mock.mock_calls[-1]
+    assert headers == {"X-API-Key": "new-key"}
+
+
+async def test_user_strips_copied_whitespace(hass: HomeAssistant, mock_api: AiohttpClientMocker) -> None:
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"key": f" {API_KEY}\n"})
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["key"] == API_KEY
+
+
+async def test_key_input_is_masked(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert result["data_schema"].schema["key"].config["type"] == "password"
 
 
 async def test_options_reload_with_new_interval(

@@ -69,7 +69,7 @@ Der **API-Status** ist als Diagnose-Entität eingestuft und steht bei einem erfo
 ## Abfrageintervall und API-Key
 
 - Das Abfrageintervall lässt sich über `⋯ → Optionen` ändern, **mindestens 300 Sekunden**. Die API hält ihre Antwort serverseitig fünf Minuten vor; häufigere Abfragen liefern dieselben Daten und belasten nur den Betreiber. Ein niedrigerer Wert wird abgelehnt, ein früher gespeicherter beim Start auf 300 Sekunden angehoben. Ein geänderter Wert gilt sofort, ohne Neustart.
-- Der API-Key wird bei der Einrichtung gegen die API geprüft; ein abgelehnter Key wird direkt am Formular gemeldet. Lehnt die API einen hinterlegten Key später ab, fragt Home Assistant unter `Einstellungen → Geräte & Dienste` nach einem neuen — auch der wird vor dem Speichern geprüft.
+- Der API-Key wird bei der Einrichtung gegen die API geprüft; ein abgelehnter Key wird direkt am Formular gemeldet. Lehnt die API einen hinterlegten Key später ab, fragt Home Assistant unter `Einstellungen → Geräte & Dienste` nach einem neuen — auch der wird vor dem Speichern geprüft. Über `⋯ → Neu konfigurieren` lässt sich der Key jederzeit austauschen; Intervall und Entitäten bleiben unverändert.
 
 ## Was die Datenquelle nicht liefert
 

@@ -7,11 +7,16 @@ import voluptuous as vol
 from aiohttp import ClientError, ClientResponseError
 
 from homeassistant import config_entries
+from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import CONF_SCAN_INTERVAL
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from .const import (
@@ -30,6 +35,12 @@ _LOGGER = logging.getLogger(__name__)
 # Rejects anything below the API's five-minute server-side cache instead of
 # silently raising it, so the user sees why the value was not accepted.
 SCAN_INTERVAL_SELECTOR = vol.All(cv.positive_int, vol.Range(min=MIN_SCAN_INTERVAL))
+
+# Masked input, with the frontend's button to reveal it. `autocomplete` keeps
+# browsers from offering a stored login password for it.
+KEY_SELECTOR = TextSelector(
+    TextSelectorConfig(type=TextSelectorType.PASSWORD, autocomplete="off")
+)
 
 
 async def _async_validate_key(hass: HomeAssistant, api_key: str) -> str | None:
@@ -64,13 +75,15 @@ class KraichtalWetterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     # 2: entity ids follow the German names again (see async_migrate_entry).
     VERSION = 2
 
-    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
 
         if user_input is not None:
             await self.async_set_unique_id(DOMAIN)
             self._abort_if_unique_id_configured()
 
+            # A copied key easily brings a space or line break along.
+            user_input = {**user_input, CONF_API_KEY: user_input[CONF_API_KEY].strip()}
             error = await _async_validate_key(self.hass, user_input[CONF_API_KEY])
             if error is None:
                 data = dict(user_input)
@@ -85,28 +98,49 @@ class KraichtalWetterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             description_placeholders={"apply_url": APPLY_URL},
         )
 
-    async def async_step_reauth(self, entry_data: dict[str, Any]) -> FlowResult:
+    async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
         return await self.async_step_reauth_confirm()
 
-    async def async_step_reauth_confirm(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        return await self._async_step_new_key(
+            "reauth_confirm", self._get_reauth_entry(), user_input
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Replace the key on request, without waiting for the API to reject it."""
+        return await self._async_step_new_key(
+            "reconfigure", self._get_reconfigure_entry(), user_input
+        )
+
+    async def _async_step_new_key(
+        self,
+        step_id: str,
+        entry: config_entries.ConfigEntry,
+        user_input: dict[str, Any] | None,
+    ) -> ConfigFlowResult:
+        """Ask for a key, check it and store it in the entry."""
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            error = await _async_validate_key(self.hass, user_input[CONF_API_KEY])
+            api_key = user_input[CONF_API_KEY].strip()
+            error = await _async_validate_key(self.hass, api_key)
             if error is None:
+                # Aborts with "reauth_successful" or "reconfigure_successful",
+                # depending on what started the flow.
                 return self.async_update_reload_and_abort(
-                    self._get_reauth_entry(),
-                    data_updates={CONF_API_KEY: user_input[CONF_API_KEY]},
+                    entry, data_updates={CONF_API_KEY: api_key}
                 )
             errors["base"] = error
 
+        # The stored key is deliberately not pre-filled: that would send it to
+        # the browser.
         return self.async_show_form(
-            step_id="reauth_confirm",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_API_KEY): cv.string,
-                }
-            ),
+            step_id=step_id,
+            data_schema=vol.Schema({vol.Required(CONF_API_KEY): KEY_SELECTOR}),
             errors=errors,
             description_placeholders={"apply_url": APPLY_URL},
         )
@@ -123,7 +157,7 @@ class KraichtalWetterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 # a setup without one would complete and land the user straight
                 # in the reauth dialog. Existing entries keep working — the
                 # schema only applies to a new setup.
-                vol.Required(CONF_API_KEY): cv.string,
+                vol.Required(CONF_API_KEY): KEY_SELECTOR,
                 vol.Optional(
                     CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL
                 ): SCAN_INTERVAL_SELECTOR,
@@ -135,7 +169,7 @@ class KraichtalWetterOptionsFlow(config_entries.OptionsFlowWithReload):
     # WithReload: the interval is only read in async_setup_entry, so without a
     # reload a changed value silently waited for the next restart.
 
-    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 

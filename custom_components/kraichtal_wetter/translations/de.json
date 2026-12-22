@@ -18,6 +18,13 @@
         "data": {
           "key": "Neuer API-Key"
         }
+      },
+      "reconfigure": {
+        "title": "Kraichtal Wetter – API-Key ändern",
+        "description": "Hinterlege einen anderen API-Key. Er wird vor dem Speichern geprüft. Einen neuen Schlüssel kannst du über das [Antragsformular]({apply_url}) beantragen.",
+        "data": {
+          "key": "Neuer API-Key"
+        }
       }
     },
     "error": {
@@ -27,7 +34,8 @@
     },
     "abort": {
       "already_configured": "Kraichtal Wetter ist bereits konfiguriert.",
-      "reauth_successful": "API-Key erfolgreich aktualisiert."
+      "reauth_successful": "API-Key erfolgreich aktualisiert.",
+      "reconfigure_successful": "API-Key erfolgreich geändert."
     }
   },
   "options": {
