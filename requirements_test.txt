@@ -2,3 +2,7 @@
 # HA version (0.13.366 = 2026.9.3). Bump both together.
 pytest-homeassistant-custom-component==0.13.366
 ruff==0.16.8
+# habluetooth 10 dropped habluetooth.util.recover_adapter, which the plugin's
+# autouse fixture mock_bluetooth_adapters patches: every test errors at setup.
+# Remove once the plugin is fixed (MatthewFlamm/pytest-homeassistant-custom-component#263).
+habluetooth<10

@@ -2,3 +2,7 @@
 # in hacs.json). 0.13.317 = 2026.3.1 — there is no plugin release for 2026.3.0.
 # Raise it together with hacs.json, never on its own.
 pytest-homeassistant-custom-component==0.13.317
+# habluetooth 10 dropped habluetooth.util.recover_adapter, which the plugin's
+# autouse fixture mock_bluetooth_adapters patches: every test errors at setup.
+# Remove once the plugin is fixed (MatthewFlamm/pytest-homeassistant-custom-component#263).
+habluetooth<10
