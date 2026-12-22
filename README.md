@@ -149,7 +149,7 @@ Die Bilder zeigen Beispieldaten. Die Entity-IDs gelten für eine deutschsprachig
 - **Gemessen oder vorhergesagt?** Sensoren mit **„Station heute“** zeigen, was die Station tatsächlich gemessen hat. Sensoren mit **„Prognose“** sind Vorhersagen. Für „so viel hat es heute geregnet“ ist also *Station heute Niederschlag* der richtige Sensor.
 - **DWD-Warnungen im Detail** (Text, Beginn, Ende) liefert die in Home Assistant enthaltene Integration [DWD Weather Warnings](https://www.home-assistant.io/integrations/dwd_weather_warnings/); hier gibt es nur die Anzahl.
 - **Abfrageintervall:** über `⋯ → Optionen` einstellbar, mindestens fünf Minuten. Häufiger lohnt nicht, denn die API liefert ohnehin nur alle fünf Minuten neue Daten.
-- **Neuer API-Key:** Lehnt die API deinen Key ab, fragt Home Assistant unter `Einstellungen → Geräte & Dienste` von selbst nach einem neuen.
+- **Neuer API-Key:** Lehnt die API deinen Key ab, fragt Home Assistant unter `Einstellungen → Geräte & Dienste` von selbst nach einem neuen. Von dir aus änderst du ihn dort über `⋯ → Neu konfigurieren`.
 
 ## Hilfe und Fehler melden
 

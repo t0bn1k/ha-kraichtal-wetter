@@ -24,6 +24,7 @@ Dieses Dokument hält **Reihenfolge, Stand und Entscheidungen** fest. Was die AP
 | 16 | README für Anwender, HACS-Standardkatalog | veröffentlicht | 0.13.1 |
 | 17 | Vorbereitung auf den Marketplace (HA 2026.11) | veröffentlicht | 0.13.2 |
 | 18 | Fehler aus der Durchsicht vom 22.12.2026 | veröffentlicht | 0.13.3 |
+| 19 | Key-Verwaltung: Reconfigure, verdeckte Eingabe | umgesetzt, Release offen | – |
 | – | ETag / `If-None-Match` | verworfen | – |
 
 ## 1. Niederschlag und Prognose-Sensoren korrigieren
@@ -286,6 +287,15 @@ Der Betreiber hat am 17.09.2026 auf unsere Anregung hin zugesagt, neben `label` 
 - [x] Zeitüberschreitung im API-Status benennen
 - [x] 117 Tests grün gegen 2026.9.3 und 2026.3.1
 - [x] Release 0.13.3 (22.12.2026)
+
+## 19. Key-Verwaltung: Reconfigure, verdeckte Eingabe
+
+**Warum:** Der Key ließ sich nur tauschen, wenn die API den alten schon abgelehnt hatte. Außerdem stand er bei der Eingabe im Klartext, und ein mitkopiertes Leerzeichen führte zu „abgelehnt“.
+
+- [x] `async_step_reconfigure`, gemeinsam mit dem Reauth in `_async_step_new_key()`; der gespeicherte Key wird nicht vorbelegt
+- [x] Passwortfeld, Leerzeichen und Zeilenumbrüche am Rand werden entfernt
+- [x] `single_config_entry` im Manifest: Ein zweiter Eintrag wird vor dem Formular abgelehnt, nicht erst danach
+- [ ] Release
 
 ## Verworfen
 
