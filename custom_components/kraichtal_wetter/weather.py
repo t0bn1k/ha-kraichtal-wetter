@@ -80,12 +80,12 @@ ICON_MAP = {
 
 # Icons we've already warned about, so a persistently unmapped icon (e.g. one
 # sent every poll overnight) logs once instead of spamming at scan_interval.
-_warned_icons: set[object] = set()
+_warned_icons: set[str] = set()
 
 
 def _condition(icon: object) -> str | None:
     """Translate an API icon name into a HA weather condition."""
-    if icon is None:
+    if not isinstance(icon, str):
         return None
     condition = ICON_MAP.get(icon)
     if condition is None:
@@ -241,7 +241,10 @@ class KraichtalWetterWeather(CoordinatorEntity, WeatherEntity):
         meta = data.get("meta") if isinstance(data, dict) else None
         generated = meta.get("generated") if isinstance(meta, dict) else None
 
-        parsed = dt_util.parse_datetime(generated) if isinstance(generated, str) else None
+        try:
+            parsed = dt_util.parse_datetime(generated) if isinstance(generated, str) else None
+        except ValueError:  # right format, impossible date
+            parsed = None
         return parsed if parsed is not None else dt_util.utcnow()
 
     def _base_day(self) -> date:

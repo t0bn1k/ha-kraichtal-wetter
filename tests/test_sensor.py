@@ -146,6 +146,25 @@ async def test_forecast_stand_in_is_no_measurement(
     assert _state(hass, entity_registry, "temp").state == "13.1"
 
 
+@pytest.mark.parametrize("value", ["n/a", "", "nan", True, [13.1], {"v": 13.1}])
+async def test_unusable_number_is_unknown_and_recovers(
+    hass: HomeAssistant, config_entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker,
+    entity_registry: er.EntityRegistry, api_response, caplog: pytest.LogCaptureFixture, value
+) -> None:
+    """One odd field must not cost the entity beyond that response."""
+    api_response["current"]["temp"] = value
+    respond_with(aioclient_mock, json=api_response)
+    await setup_entry(hass, config_entry)
+    assert _state(hass, entity_registry, "temp").state == STATE_UNKNOWN
+    assert _state(hass, entity_registry, "humidity").state == "68"
+    assert not [r for r in caplog.records if r.levelname == "ERROR"]
+
+    api_response["current"]["temp"] = 13.1
+    respond_with(aioclient_mock, json=api_response)
+    await _refresh(hass, config_entry)
+    assert _state(hass, entity_registry, "temp").state == "13.1"
+
+
 async def test_missing_attribute_is_left_out(
     hass: HomeAssistant, config_entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker,
     entity_registry: er.EntityRegistry, api_response

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from homeassistant.components.sensor import (
@@ -306,6 +307,15 @@ async def async_setup_entry(hass, entry: KraichtalWetterConfigEntry, async_add_e
     async_add_entities(entities)
 
 
+def _is_number(value: object) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except ValueError:
+        return False
+
+
 def _resolve_value(data: object, section: str, key: str):
     if not isinstance(data, dict):
         return None
@@ -348,7 +358,13 @@ class KraichtalWetterSensor(CoordinatorEntity, SensorEntity):
             == "forecast"
         ):
             return None
-        return _resolve_value(self.coordinator.data, description.section, description.key)
+        value = _resolve_value(self.coordinator.data, description.section, description.key)
+        # Home Assistant raises on a non-numeric state for a sensor with a unit.
+        # At startup that drops the entity until the next reload, so one odd
+        # field would outlast the response that carried it.
+        if description.native_unit_of_measurement and not _is_number(value):
+            return None
+        return value
 
     @property
     def extra_state_attributes(self) -> dict[str, object] | None:
