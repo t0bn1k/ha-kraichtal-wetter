@@ -6,7 +6,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
@@ -122,6 +122,30 @@ async def test_attributes(
     assert (gust["time"], gust["beaufort"]) == ("03:44", 2)
 
 
+async def test_forecast_stand_in_is_no_measurement(
+    hass: HomeAssistant, config_entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker,
+    entity_registry: er.EntityRegistry, api_response
+) -> None:
+    """Per the API docs `temp_source: forecast` marks a value the station did not measure.
+
+    It must not reach the long-term statistics, so the sensor turns unknown
+    while the weather entity keeps showing it.
+    """
+    api_response["current"]["temp_source"] = "forecast"
+    respond_with(aioclient_mock, json=api_response)
+    await setup_entry(hass, config_entry)
+
+    state = _state(hass, entity_registry, "temp")
+    assert state.state == STATE_UNKNOWN
+    assert state.attributes["source"] == "forecast"
+    assert hass.states.get("weather.kraichtal_wetter").attributes["temperature"] == 13.1
+
+    api_response["current"]["temp_source"] = "live"
+    respond_with(aioclient_mock, json=api_response)
+    await _refresh(hass, config_entry)
+    assert _state(hass, entity_registry, "temp").state == "13.1"
+
+
 async def test_missing_attribute_is_left_out(
     hass: HomeAssistant, config_entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker,
     entity_registry: er.EntityRegistry, api_response
@@ -132,6 +156,8 @@ async def test_missing_attribute_is_left_out(
     await setup_entry(hass, config_entry)
 
     assert "source" not in _state(hass, entity_registry, "temp").attributes
+    # No statement about the source is not a stand-in: the value stays.
+    assert _state(hass, entity_registry, "temp").state == "13.1"
     gust = _state(hass, entity_registry, "station_today.gust").attributes
     assert gust["time"] == "03:44"
     assert "beaufort" not in gust

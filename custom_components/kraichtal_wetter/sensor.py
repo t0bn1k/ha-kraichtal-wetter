@@ -41,6 +41,9 @@ class KraichtalWetterSensorEntityDescription(SensorEntityDescription):
     # entity.sensor.<translation_key>.state_attributes. A tuple rather than a
     # dict keeps the frozen description hashable.
     attributes: tuple[tuple[str, str], ...] = ()
+    # API field that says where the value comes from. If it reads "forecast",
+    # the value stands in for a missing measurement and is not reported.
+    source_field: str | None = None
 
 
 # `key` addresses the API payload within `section` (dot notation for nested
@@ -55,15 +58,17 @@ class KraichtalWetterSensorEntityDescription(SensorEntityDescription):
 SENSOR_TYPES = [
     KraichtalWetterSensorEntityDescription(
         # When the station has no reading, the API fills `temp` from the
-        # forecast and says so in `temp_source` (live / forecast). The value
-        # enters the statistics either way; the attribute at least makes a
-        # stand-in visible instead of letting it pass for a measurement.
+        # forecast and says so in `temp_source` (live / forecast). That stand-in
+        # must not enter the statistics as a measurement, so the sensor turns
+        # unknown and the `source` attribute says why. The weather entity keeps
+        # showing the value: it has no statistics.
         key="temp",
         translation_key="temp",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         icon="mdi:thermometer",
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
+        source_field="temp_source",
         attributes=(("source", "temp_source"),),
     ),
     KraichtalWetterSensorEntityDescription(
@@ -365,6 +370,12 @@ class KraichtalWetterSensor(CoordinatorEntity, SensorEntity):
     @property
     def native_value(self):
         description = self.entity_description
+        if (
+            description.source_field
+            and _resolve_value(self.coordinator.data, description.section, description.source_field)
+            == "forecast"
+        ):
+            return None
         return _resolve_value(self.coordinator.data, description.section, description.key)
 
     @property
