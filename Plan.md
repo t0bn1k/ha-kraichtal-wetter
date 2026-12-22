@@ -1,6 +1,6 @@
 # Plan
 
-Stand: 04.11.2026 · veröffentlicht: 0.13.2 · API v1.5
+Stand: 22.12.2026 · veröffentlicht: 0.13.3 · API v1.5
 
 Dieses Dokument hält **Reihenfolge, Stand und Entscheidungen** fest. Was die API liefert, steht in [`docs/API.md`](docs/API.md) — dort nachsehen, bevor ein Punkt umgesetzt wird (siehe `AGENTS.md`). Erledigtes abhaken und die Version dazuschreiben.
 
@@ -23,6 +23,7 @@ Dieses Dokument hält **Reihenfolge, Stand und Entscheidungen** fest. Was die AP
 | 15 | Tagesvorhersage heute/morgen als Sensoren | veröffentlicht | 0.13.0 |
 | 16 | README für Anwender, HACS-Standardkatalog | veröffentlicht | 0.13.1 |
 | 17 | Vorbereitung auf den Marketplace (HA 2026.11) | veröffentlicht | 0.13.2 |
+| 18 | Fehler aus der Durchsicht vom 22.12.2026 | veröffentlicht | 0.13.3 |
 | – | ETag / `If-None-Match` | verworfen | – |
 
 ## 1. Niederschlag und Prognose-Sensoren korrigieren
@@ -274,6 +275,17 @@ Der Betreiber hat am 17.09.2026 auf unsere Anregung hin zugesagt, neben `label` 
 - [x] Release-Notes im Update-Eintrag des Marketplace (04.11.2026, Update 0.13.1 → 0.13.2): Der CHANGELOG-Eintrag erscheint vollständig unter „Versionshinweise“, Icons und Markdown werden dargestellt.
 - [x] README-Änderung erreicht Marketplace und HACS-Ansicht mit 0.13.2.
 - [x] Release 0.13.2 (04.11.2026)
+
+## 18. Fehler aus der Durchsicht vom 22.12.2026
+
+**Warum:** Code-Durchsicht von 0.13.2, alle vier Fehler praktisch nachgestellt. Umsetzung in [#20](https://github.com/t0bn1k/ha-kraichtal-wetter/pull/20).
+
+- [x] Weiterleitungen nicht folgen — aiohttp hätte `X-API-Key` an den fremden Host mitgeschickt
+- [x] Ein Abruf beim Start statt drei (`update_before_add` entfernt)
+- [x] Diagnose-Download auch nach gescheiterter Einrichtung
+- [x] Zeitüberschreitung im API-Status benennen
+- [x] 117 Tests grün gegen 2026.9.3 und 2026.3.1
+- [x] Release 0.13.3 (22.12.2026)
 
 ## Verworfen
 

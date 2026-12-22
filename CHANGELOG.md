@@ -2,6 +2,25 @@
 
 Alle signifikanten Änderungen an dieser Integration werden hier festgehalten.
 
+## [0.13.3] - 2026-12-22
+### 🔒 Sicherheit
+- 🔑 Der API-Key wird nicht mehr an andere Server weitergegeben, falls die API
+  einmal auf eine fremde Adresse umleitet. Einen solchen Fall gab es nach
+  unserem Wissen nicht, die API leitet derzeit nicht um.
+
+### 🐛 Behoben
+- 📡 Beim Start fragt die Integration die API nur noch einmal ab statt dreimal.
+- 🩺 „Diagnose herunterladen“ funktioniert jetzt auch, wenn die API beim Start
+  von Home Assistant nicht erreichbar war. Die Datei nennt dann den Grund.
+- 🕒 Antwortet die API nicht rechtzeitig, zeigt der Sensor **API-Status** jetzt
+  „Timeout after 10 s“ statt einer Meldung ohne Grund.
+
+### 📝 Dokumentation
+- 📝 [docs/ENTITAETEN.md](https://github.com/t0bn1k/ha-kraichtal-wetter/blob/main/docs/ENTITAETEN.md)
+  erklärt, wann auch der API-Status „nicht verfügbar“ ist.
+
+Nach dem Update ist nichts zu tun.
+
 ## [0.13.2] - 2026-11-04
 ### 🔧 Geändert
 - 🏪 Im Marketplace von Home Assistant 2026.11 erscheint Kraichtal Wetter jetzt
