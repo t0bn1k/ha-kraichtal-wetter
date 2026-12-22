@@ -2,6 +2,22 @@
 
 Alle signifikanten Änderungen an dieser Integration werden hier festgehalten.
 
+## [0.15.0] - 2026-12-22
+### ✨ Hinzugefügt
+- 🕒 **Neuer Sensor „Letzte Messung“** mit dem Zeitpunkt, zu dem die Station
+  zuletzt gemessen hat. Automationen können damit veraltete Werte erkennen,
+  ein Beispiel steht in
+  [docs/ENTITAETEN.md](https://github.com/t0bn1k/ha-kraichtal-wetter/blob/main/docs/ENTITAETEN.md#veraltete-messwerte-erkennen).
+  „Beobachtungsdatum“ und „Beobachtungszeit“ bleiben erhalten.
+
+### 🐛 Behoben
+- 🛡️ Liefert die API einmal einen unbrauchbaren Wert, zeigt nur der betroffene
+  Sensor „unbekannt“ und erholt sich mit der nächsten Antwort. Bisher konnten
+  dadurch ein Sensor, die Wetter-Entität oder die Vorhersage ausfallen. Das ist
+  Vorsorge, ein solcher Fall ist uns nicht bekannt.
+
+Der neue Sensor erscheint nach dem Update von selbst, zu tun ist nichts.
+
 ## [0.14.0] - 2026-12-22
 ### ⚠️ Nach dem Update zu tun
 - 🌡️ Nutzt du den Sensor **Außentemperatur** in Automationen oder Templates,

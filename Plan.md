@@ -1,6 +1,6 @@
 # Plan
 
-Stand: 22.12.2026 · veröffentlicht: 0.14.0 · API v1.5
+Stand: 22.12.2026 · veröffentlicht: 0.15.0 · API v1.5
 
 Dieses Dokument hält **Reihenfolge, Stand und Entscheidungen** fest. Was die API liefert, steht in [`docs/API.md`](docs/API.md) — dort nachsehen, bevor ein Punkt umgesetzt wird (siehe `AGENTS.md`). Erledigtes abhaken und die Version dazuschreiben.
 
@@ -26,8 +26,8 @@ Dieses Dokument hält **Reihenfolge, Stand und Entscheidungen** fest. Was die AP
 | 18 | Fehler aus der Durchsicht vom 22.12.2026 | veröffentlicht | 0.13.3 |
 | 19 | Key-Verwaltung: Reconfigure, verdeckte Eingabe | veröffentlicht | 0.14.0 |
 | 20 | Außentemperatur nur aus Messwerten, `icons.json` | veröffentlicht | 0.14.0 |
-| 21 | Fehlerhafte API-Werte abfangen | umgesetzt, Release offen | – |
-| 22 | Sensor „Letzte Messung“ | umgesetzt, Release offen | – |
+| 21 | Fehlerhafte API-Werte abfangen | veröffentlicht | 0.15.0 |
+| 22 | Sensor „Letzte Messung“ | veröffentlicht | 0.15.0 |
 | – | ETag / `If-None-Match` | verworfen | – |
 
 ## 1. Niederschlag und Prognose-Sensoren korrigieren
@@ -315,7 +315,7 @@ Der Betreiber hat am 17.09.2026 auf unsere Anregung hin zugesagt, neben `label` 
 
 - [x] Unbrauchbare Zahl ergibt „unbekannt“, die übrigen Entitäten bleiben
 - [x] `icon`, das kein Text ist, ergibt eine unbekannte Wetterlage; unmögliches Datum fällt auf die aktuelle Zeit zurück
-- [ ] Release
+- [x] Release 0.15.0 (22.12.2026)
 
 ## 22. Sensor „Letzte Messung“
 
@@ -324,7 +324,7 @@ Der Betreiber hat am 17.09.2026 auf unsere Anregung hin zugesagt, neben `label` 
 - [x] `obs_date` und `obs_time` als ein Zeitpunkt (`timestamp`), Zone `Europe/Berlin`; die beiden Textsensoren bleiben
 - Was die API bei einem Ausfall der Station in `obs_date`/`obs_time` liefert, steht nicht in ihrer Doku. Die Beispielbedingung behandelt deshalb auch einen fehlenden Zeitpunkt als veraltet
 - [x] Doppelte Stunde im Oktober: die spätere, sofern sie nicht nach der Antwort liegt
-- [ ] Release
+- [x] Release 0.15.0 (22.12.2026)
 
 ## Verworfen
 
