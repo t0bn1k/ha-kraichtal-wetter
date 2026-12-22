@@ -31,7 +31,7 @@ body:
     attributes:
       label: Home-Assistant-Version
       description: Zu finden unter `Einstellungen → Info`.
-      placeholder: "z. B. 2026.9.3"
+      placeholder: "z. B. 2026.12.3"
     validations:
       required: true
 
@@ -39,7 +39,7 @@ body:
     id: integration-version
     attributes:
       label: Version von Kraichtal Wetter
-      placeholder: "z. B. 0.12.2"
+      placeholder: "z. B. 0.14.0"
     validations:
       required: true
 

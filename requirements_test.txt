@@ -1,6 +1,6 @@
 # Pins Home Assistant itself: each release of the plugin matches exactly one
-# HA version (0.13.366 = 2026.9.3). Bump both together.
-pytest-homeassistant-custom-component==0.13.366
+# HA version (0.13.375 = 2026.10.4). Bump both together.
+pytest-homeassistant-custom-component==0.13.375
 ruff==0.16.8
 # habluetooth 10 dropped habluetooth.util.recover_adapter, which the plugin's
 # autouse fixture mock_bluetooth_adapters patches: every test errors at setup.
