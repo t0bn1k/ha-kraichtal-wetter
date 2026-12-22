@@ -193,3 +193,27 @@ def test_unknown_icon_warns_once(caplog: pytest.LogCaptureFixture, monkeypatch: 
 
     warnings = [r for r in caplog.records if r.levelno == logging.WARNING]
     assert len(warnings) == 1
+
+
+async def test_malformed_icon_keeps_the_entity(
+    hass: HomeAssistant, config_entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker, api_response
+) -> None:
+    api_response["current"]["icon"] = ["sun"]
+    respond_with(aioclient_mock, json=api_response)
+    await setup_entry(hass, config_entry)
+
+    state = hass.states.get(ENTITY_ID)
+    assert state.state == "unknown"
+    assert state.attributes["temperature"] == 13.1
+
+
+async def test_impossible_generated_date_keeps_the_forecast(
+    hass: HomeAssistant, config_entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker, api_response
+) -> None:
+    """Falls back to the current time, like a missing `generated`."""
+    api_response["meta"]["generated"] = "2026-13-45T07:51:05+02:00"
+    respond_with(aioclient_mock, json=api_response)
+    await setup_entry(hass, config_entry)
+
+    assert len(await _forecast(hass, "daily")) == len(api_response["days"])
+    assert len(await _forecast(hass, "hourly")) == len(api_response["hours"])
