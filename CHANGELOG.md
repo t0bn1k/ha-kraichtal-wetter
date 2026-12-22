@@ -2,6 +2,33 @@
 
 Alle signifikanten Änderungen an dieser Integration werden hier festgehalten.
 
+## [0.14.0] - 2026-12-22
+### ⚠️ Nach dem Update zu tun
+- 🌡️ Nutzt du den Sensor **Außentemperatur** in Automationen oder Templates,
+  prüfe, ob sie mit „unbekannt“ umgehen können. Diesen Zustand hat er jetzt,
+  solange die Station keinen Messwert liefert (siehe „Geändert“).
+- 🎨 Templates, die das Attribut `icon` eines Sensors dieser Integration lesen,
+  bekommen dort keinen Wert mehr. Das betrifft nur sehr wenige.
+
+Sonst ist nichts zu tun.
+
+### ✨ Hinzugefügt
+- 🔑 **API-Key jederzeit ändern:** unter `Einstellungen → Geräte & Dienste →
+  Kraichtal Wetter → ⋯ → Neu konfigurieren`. Bisher ging das erst, wenn die API
+  den alten Key abgelehnt hatte. Der neue Key wird vor dem Speichern geprüft.
+
+### 🔧 Geändert
+- 🌡️ **Die Außentemperatur meldet nur noch gemessene Werte.** Fehlt der
+  Messwert, liefert die API ersatzweise einen Prognosewert, und der landete
+  bisher als Messung in der Langzeitstatistik. Die Wetter-Entität zeigt den
+  Prognosewert weiterhin an. Bereits gespeicherte Statistik ändert sich nicht.
+- 🔒 Der API-Key wird bei der Eingabe verdeckt. Mitkopierte Leerzeichen am Rand
+  werden entfernt und führen nicht mehr zu einer Ablehnung.
+- 🏠 Ein zweiter Eintrag der Integration wird sofort abgelehnt statt erst nach
+  dem Ausfüllen des Formulars.
+- 🎨 Die Icons der Sensoren liegen jetzt dort, wo Home Assistant sie vorsieht.
+  Sie sehen aus wie bisher, selbst gewählte Icons bleiben.
+
 ## [0.13.3] - 2026-12-22
 ### 🔒 Sicherheit
 - 🔑 Der API-Key wird nicht mehr an andere Server weitergegeben, falls die API
