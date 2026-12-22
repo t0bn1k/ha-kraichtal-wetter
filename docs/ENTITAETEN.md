@@ -55,7 +55,7 @@ Prognosen führen keine Langzeitstatistik; Home Assistant schließt Vorhersagen 
 
 | Sensor | Attribut | Inhalt |
 | --- | --- | --- |
-| Außentemperatur | `source` | `live` = gemessen, `forecast` = mangels Messwert aus der Prognose |
+| Außentemperatur | `source` | `live` = gemessen, `forecast` = kein Messwert vorhanden, der Sensor steht dann auf „unbekannt“ (die Wetter-Entität zeigt so lange den Prognosewert) |
 | Station heute Tmax, Tmin, Böe | `time` | Uhrzeit des Extremwerts, z. B. `15:53` |
 | Station heute Böe | `beaufort` | Windstärke |
 | Prognose heute/morgen … | `confidence` | Wie einig sich die Wettermodelle für diesen Tag sind, in Prozent („Einigkeit der Modelle“) |

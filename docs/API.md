@@ -31,7 +31,7 @@ Ohne `section`-Parameter liefert die API **alle elf** Sektionen. Wir fordern gez
 | Feld | Verwendung |
 | --- | --- |
 | `temp`, `feels_like`, `dewpoint`, `humidity`, `pressure` | Sensoren; zusätzlich an der Wetter-Entität |
-| `temp_source` | Attribut `source` am Sensor Außentemperatur: `live` = Messwert, `forecast` = Ersatzwert aus der Prognose |
+| `temp_source` | Attribut `source` am Sensor Außentemperatur: `live` = Messwert, `forecast` = Ersatzwert aus der Prognose. Der Sensor meldet dann „unbekannt“, damit der Ersatzwert nicht in die Statistik gelangt; die Wetter-Entität zeigt ihn weiter |
 | `wind`, `wind_dir`, `gust_max` | Sensoren; Wind auch an der Wetter-Entität |
 | `solar` | Sensor |
 | `rain` | Sensor „Station heute Niederschlag" — die **gemessene** Tagessumme, `total_increasing` |
