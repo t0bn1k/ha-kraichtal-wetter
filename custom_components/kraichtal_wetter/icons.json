@@ -85,6 +85,9 @@
       "station_today_press_min": {
         "default": "mdi:gauge"
       },
+      "last_measurement": {
+        "default": "mdi:clock-check-outline"
+      },
       "api_status": {
         "default": "mdi:api"
       }

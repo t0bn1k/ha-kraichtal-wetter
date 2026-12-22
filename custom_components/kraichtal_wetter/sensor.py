@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from datetime import datetime
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -20,8 +21,10 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from . import KraichtalWetterConfigEntry
+from .const import API_TIME_ZONE
 from .entity import device_info
 
 # Every entity reads the coordinator's data; none polls on its own.
@@ -301,6 +304,7 @@ async def async_setup_entry(hass, entry: KraichtalWetterConfigEntry, async_add_e
     entities: list[SensorEntity] = [
         KraichtalWetterSensor(coordinator, entry, description) for description in SENSOR_TYPES
     ]
+    entities.append(KraichtalWetterLastMeasurementSensor(coordinator, entry))
     entities.append(KraichtalWetterApiStatusSensor(coordinator, entry))
     # No update_before_add: the first refresh has already run, and for a
     # CoordinatorEntity it would request another one from the API.
@@ -329,6 +333,33 @@ def _resolve_value(data: object, section: str, key: str):
         else:
             return None
     return value
+
+
+def _measured_at(data: object) -> datetime | None:
+    """Combine `obs_date` ("24.09.26") and `obs_time` ("07:50") into a moment.
+
+    Both are Berlin wall-clock time without an offset. In the hour that repeats
+    when summer time ends they fit two moments; the later one is right unless
+    it lies after the response itself.
+    """
+    obs_date = _resolve_value(data, "current", "obs_date")
+    obs_time = _resolve_value(data, "current", "obs_time")
+    try:
+        local = datetime.strptime(f"{obs_date} {obs_time}", "%d.%m.%y %H:%M").replace(
+            tzinfo=API_TIME_ZONE
+        )
+    except ValueError:
+        return None
+
+    first = dt_util.as_utc(local)
+    second = dt_util.as_utc(local.replace(fold=1))
+    if second <= first:
+        return first
+
+    generated = _resolve_value(data, "meta", "timestamp")
+    if isinstance(generated, (int, float)) and second.timestamp() <= generated:
+        return second
+    return first
 
 
 def unique_id(description: KraichtalWetterSensorEntityDescription) -> str:
@@ -375,6 +406,27 @@ class KraichtalWetterSensor(CoordinatorEntity, SensorEntity):
             if (value := _resolve_value(self.coordinator.data, section, api_field)) is not None
         }
         return attributes or None
+
+
+class KraichtalWetterLastMeasurementSensor(CoordinatorEntity, SensorEntity):
+    """When the station last measured, as a real point in time.
+
+    The API status only says that the API answered. It can do so without a
+    fresh reading (see `temp_source`), which this makes visible.
+    """
+
+    _attr_has_entity_name = True
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_translation_key = "last_measurement"
+
+    def __init__(self, coordinator, entry) -> None:
+        super().__init__(coordinator)
+        self._attr_unique_id = "kraichtal_wetter_last_measurement"
+        self._attr_device_info = device_info(entry)
+
+    @property
+    def native_value(self) -> datetime | None:
+        return _measured_at(self.coordinator.data)
 
 
 class KraichtalWetterApiStatusSensor(CoordinatorEntity, SensorEntity):

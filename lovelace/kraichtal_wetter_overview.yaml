@@ -57,6 +57,7 @@ views:
         show_header_toggle: false
         entities:
           - entity: sensor.kraichtal_wetter_warnungen
+          - entity: sensor.kraichtal_wetter_letzte_messung
           - entity: sensor.kraichtal_wetter_beobachtungsdatum
           - entity: sensor.kraichtal_wetter_beobachtungszeit
           - entity: sensor.kraichtal_wetter_echtzeitdaten

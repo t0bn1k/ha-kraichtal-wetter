@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+from pathlib import Path
+
 import pytest
+from freezegun.api import FrozenDateTimeFactory
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.template import Template
 
 from .conftest import respond_with, setup_entry
 from custom_components.kraichtal_wetter.const import DOMAIN
@@ -249,3 +254,54 @@ async def test_api_status_truncates_long_messages(
     status = _state(hass, entity_registry, "api_status")
     assert status.state == message[:255]
     assert status.attributes["last_error"] == message
+
+
+@pytest.mark.parametrize(
+    ("obs_date", "obs_time", "generated", "expected"),
+    [
+        ("24.09.26", "07:50", "2026-09-24T07:51:05+02:00", "2026-09-24T05:50:00+00:00"),
+        ("22.12.26", "22:32", "2026-12-22T22:33:00+01:00", "2026-12-22T21:32:00+00:00"),
+        # 02:50 happens twice when summer time ends.
+        ("25.10.26", "02:50", "2026-10-25T02:55:00+02:00", "2026-10-25T00:50:00+00:00"),
+        ("25.10.26", "02:50", "2026-10-25T02:55:00+01:00", "2026-10-25T01:50:00+00:00"),
+        ("25.10.26", "02:50", "2026-10-25T09:00:00+01:00", "2026-10-25T01:50:00+00:00"),
+        (None, "07:50", "2026-09-24T07:51:05+02:00", STATE_UNKNOWN),
+        ("24.09.26", None, "2026-09-24T07:51:05+02:00", STATE_UNKNOWN),
+        ("24.09.26", "–", "2026-09-24T07:51:05+02:00", STATE_UNKNOWN),
+    ],
+)
+async def test_last_measurement(
+    hass: HomeAssistant, config_entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker,
+    entity_registry: er.EntityRegistry, api_response, obs_date, obs_time, generated: str, expected: str
+) -> None:
+    """`obs_date` and `obs_time` are Berlin time, whatever the instance uses (US/Pacific here)."""
+    assert hass.config.time_zone == "US/Pacific"
+    api_response["current"].update(obs_date=obs_date, obs_time=obs_time)
+    api_response["meta"].update(
+        generated=generated, timestamp=int(datetime.fromisoformat(generated).timestamp())
+    )
+    respond_with(aioclient_mock, json=api_response)
+    await setup_entry(hass, config_entry)
+
+    assert _state(hass, entity_registry, "last_measurement").state == expected
+
+
+@pytest.mark.parametrize(
+    ("state", "stale"),
+    [
+        ("2026-09-24T05:50:00+00:00", False),
+        ("2026-09-24T04:30:00+00:00", True),
+        (STATE_UNKNOWN, True),
+        (STATE_UNAVAILABLE, True),
+    ],
+)
+async def test_documented_stale_condition(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, state: str, stale: bool
+) -> None:
+    """The condition from docs/ENTITAETEN.md, taken from the file itself."""
+    docs = (Path(__file__).parent.parent / "docs" / "ENTITAETEN.md").read_text()
+    template = docs.split("value_template: >\n")[1].split("```")[0]
+    freezer.move_to("2026-09-24T06:00:00+00:00")
+    hass.states.async_set("sensor.kraichtal_wetter_letzte_messung", state)
+
+    assert Template(template, hass).async_render() is stale

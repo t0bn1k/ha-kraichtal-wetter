@@ -36,7 +36,7 @@ Ohne `section`-Parameter liefert die API **alle elf** Sektionen. Wir fordern gez
 | `solar` | Sensor |
 | `rain` | Sensor „Station heute Niederschlag" — die **gemessene** Tagessumme, `total_increasing` |
 | `tmin_today`, `tmax_today`, `rain_today` | Sensoren „Prognose Resttag …" — **Prognose**, nicht gemessen; ohne State-Class |
-| `obs_date`, `obs_time`, `realtime` | Sensoren |
+| `obs_date`, `obs_time`, `realtime` | Sensoren; `obs_date` und `obs_time` („Zeitpunkt der Messung“ laut Doku) zusätzlich gemeinsam als Zeitpunkt im Sensor „Letzte Messung“, gelesen in `Europe/Berlin` |
 | `warnings` | Sensor (nur die Anzahl — siehe Backlog) |
 | `icon` | Wetterlage der `weather`-Entität, über `ICON_MAP` |
 | `station_today.tmax`, `.tmin`, `.gust`, `.wind_max`, `.press_max`, `.press_min` | Sensoren für die **gemessenen** Tagesextreme |

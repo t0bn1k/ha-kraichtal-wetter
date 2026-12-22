@@ -189,6 +189,9 @@
       "station_today_press_min": {
         "name": "Station min pressure today"
       },
+      "last_measurement": {
+        "name": "Last measurement"
+      },
       "api_status": {
         "name": "API status"
       }
