@@ -50,8 +50,8 @@ class KraichtalWetterSensorEntityDescription(SensorEntityDescription):
 # NOTE: Home Assistant builds the entity_id from the name in the instance's
 # own language (German is one of the languages it does that for), prefixed with
 # the area and device. So both translation files move entity_ids for new
-# installs, not just en.json — see AGENTS.md and _SENSOR_ENTITY_ID_MIGRATION in
-# __init__.py.
+# installs, not just en.json — see AGENTS.md and _LEGACY_SENSOR_OBJECT_IDS in
+# __init__.py. Icons live in icons.json under the same translation_key.
 SENSOR_TYPES = [
     KraichtalWetterSensorEntityDescription(
         # When the station has no reading, the API fills `temp` from the
@@ -61,7 +61,6 @@ SENSOR_TYPES = [
         key="temp",
         translation_key="temp",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        icon="mdi:thermometer",
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         attributes=(("source", "temp_source"),),
@@ -70,7 +69,6 @@ SENSOR_TYPES = [
         key="feels_like",
         translation_key="feels_like",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        icon="mdi:thermometer-lines",
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
     ),
@@ -78,7 +76,6 @@ SENSOR_TYPES = [
         key="dewpoint",
         translation_key="dewpoint",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        icon="mdi:water-percent",
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
     ),
@@ -86,7 +83,6 @@ SENSOR_TYPES = [
         key="humidity",
         translation_key="humidity",
         native_unit_of_measurement=PERCENTAGE,
-        icon="mdi:water-percent",
         device_class=SensorDeviceClass.HUMIDITY,
         state_class=SensorStateClass.MEASUREMENT,
     ),
@@ -94,7 +90,6 @@ SENSOR_TYPES = [
         key="pressure",
         translation_key="pressure",
         native_unit_of_measurement=UnitOfPressure.HPA,
-        icon="mdi:gauge",
         device_class=SensorDeviceClass.PRESSURE,
         state_class=SensorStateClass.MEASUREMENT,
     ),
@@ -102,7 +97,6 @@ SENSOR_TYPES = [
         key="wind",
         translation_key="wind",
         native_unit_of_measurement=UnitOfSpeed.KILOMETERS_PER_HOUR,
-        icon="mdi:weather-windy",
         device_class=SensorDeviceClass.WIND_SPEED,
         state_class=SensorStateClass.MEASUREMENT,
     ),
@@ -115,7 +109,6 @@ SENSOR_TYPES = [
         key="wind_dir",
         translation_key="wind_dir",
         native_unit_of_measurement=DEGREE,
-        icon="mdi:compass",
         device_class=SensorDeviceClass.WIND_DIRECTION,
         state_class=SensorStateClass.MEASUREMENT_ANGLE,
     ),
@@ -123,7 +116,6 @@ SENSOR_TYPES = [
         key="gust_max",
         translation_key="gust_max",
         native_unit_of_measurement=UnitOfSpeed.KILOMETERS_PER_HOUR,
-        icon="mdi:weather-windy",
         device_class=SensorDeviceClass.WIND_SPEED,
         state_class=SensorStateClass.MEASUREMENT,
     ),
@@ -131,7 +123,6 @@ SENSOR_TYPES = [
         key="solar",
         translation_key="solar",
         native_unit_of_measurement=UnitOfIrradiance.WATTS_PER_SQUARE_METER,
-        icon="mdi:weather-sunny",
         device_class=SensorDeviceClass.IRRADIANCE,
         state_class=SensorStateClass.MEASUREMENT,
     ),
@@ -150,7 +141,6 @@ SENSOR_TYPES = [
         key="rain",
         translation_key="rain",
         native_unit_of_measurement=UnitOfPrecipitationDepth.MILLIMETERS,
-        icon="mdi:weather-rainy",
         device_class=SensorDeviceClass.PRECIPITATION,
         state_class=SensorStateClass.TOTAL_INCREASING,
     ),
@@ -169,21 +159,18 @@ SENSOR_TYPES = [
         key="tmax_today",
         translation_key="tmax_today",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        icon="mdi:thermometer-high",
         device_class=SensorDeviceClass.TEMPERATURE,
     ),
     KraichtalWetterSensorEntityDescription(
         key="tmin_today",
         translation_key="tmin_today",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        icon="mdi:thermometer-low",
         device_class=SensorDeviceClass.TEMPERATURE,
     ),
     KraichtalWetterSensorEntityDescription(
         key="rain_today",
         translation_key="rain_today",
         native_unit_of_measurement=UnitOfPrecipitationDepth.MILLIMETERS,
-        icon="mdi:weather-rainy",
         device_class=SensorDeviceClass.PRECIPITATION,
     ),
     # The daily forecast (days, index 0 = today) as single states, so an
@@ -200,7 +187,6 @@ SENSOR_TYPES = [
         key="0.pop",
         translation_key="pop_today",
         native_unit_of_measurement=PERCENTAGE,
-        icon="mdi:umbrella-outline",
         attributes=(("confidence", "0.confidence"),),
     ),
     KraichtalWetterSensorEntityDescription(
@@ -208,7 +194,6 @@ SENSOR_TYPES = [
         key="1.tmax",
         translation_key="tmax_tomorrow",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        icon="mdi:thermometer-high",
         device_class=SensorDeviceClass.TEMPERATURE,
         attributes=(("confidence", "1.confidence"),),
     ),
@@ -217,7 +202,6 @@ SENSOR_TYPES = [
         key="1.tmin",
         translation_key="tmin_tomorrow",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        icon="mdi:thermometer-low",
         device_class=SensorDeviceClass.TEMPERATURE,
         attributes=(("confidence", "1.confidence"),),
     ),
@@ -226,7 +210,6 @@ SENSOR_TYPES = [
         key="1.rain",
         translation_key="rain_tomorrow",
         native_unit_of_measurement=UnitOfPrecipitationDepth.MILLIMETERS,
-        icon="mdi:weather-rainy",
         device_class=SensorDeviceClass.PRECIPITATION,
         attributes=(("confidence", "1.confidence"),),
     ),
@@ -235,28 +218,23 @@ SENSOR_TYPES = [
         key="1.pop",
         translation_key="pop_tomorrow",
         native_unit_of_measurement=PERCENTAGE,
-        icon="mdi:umbrella-outline",
         attributes=(("confidence", "1.confidence"),),
     ),
     KraichtalWetterSensorEntityDescription(
         key="warnings",
         translation_key="warnings",
-        icon="mdi:alarm",
     ),
     KraichtalWetterSensorEntityDescription(
         key="obs_date",
         translation_key="obs_date",
-        icon="mdi:calendar",
     ),
     KraichtalWetterSensorEntityDescription(
         key="obs_time",
         translation_key="obs_time",
-        icon="mdi:clock",
     ),
     KraichtalWetterSensorEntityDescription(
         key="realtime",
         translation_key="realtime",
-        icon="mdi:clock-fast",
     ),
     KraichtalWetterSensorEntityDescription(
         # The `*_time` fields arrive as "HH:MM" local time and are passed
@@ -265,7 +243,6 @@ SENSOR_TYPES = [
         key="station_today.tmax",
         translation_key="station_today_tmax",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        icon="mdi:thermometer-high",
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         attributes=(("time", "station_today.tmax_time"),),
@@ -274,7 +251,6 @@ SENSOR_TYPES = [
         key="station_today.tmin",
         translation_key="station_today_tmin",
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        icon="mdi:thermometer-low",
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         attributes=(("time", "station_today.tmin_time"),),
@@ -283,7 +259,6 @@ SENSOR_TYPES = [
         key="station_today.gust",
         translation_key="station_today_gust",
         native_unit_of_measurement=UnitOfSpeed.KILOMETERS_PER_HOUR,
-        icon="mdi:weather-windy",
         device_class=SensorDeviceClass.WIND_SPEED,
         state_class=SensorStateClass.MEASUREMENT,
         attributes=(
@@ -295,7 +270,6 @@ SENSOR_TYPES = [
         key="station_today.wind_max",
         translation_key="station_today_wind_max",
         native_unit_of_measurement=UnitOfSpeed.KILOMETERS_PER_HOUR,
-        icon="mdi:weather-windy",
         device_class=SensorDeviceClass.WIND_SPEED,
         state_class=SensorStateClass.MEASUREMENT,
     ),
@@ -303,7 +277,6 @@ SENSOR_TYPES = [
         key="station_today.press_max",
         translation_key="station_today_press_max",
         native_unit_of_measurement=UnitOfPressure.HPA,
-        icon="mdi:gauge",
         device_class=SensorDeviceClass.PRESSURE,
         state_class=SensorStateClass.MEASUREMENT,
     ),
@@ -311,7 +284,6 @@ SENSOR_TYPES = [
         key="station_today.press_min",
         translation_key="station_today_press_min",
         native_unit_of_measurement=UnitOfPressure.HPA,
-        icon="mdi:gauge",
         device_class=SensorDeviceClass.PRESSURE,
         state_class=SensorStateClass.MEASUREMENT,
     ),
@@ -386,7 +358,6 @@ class KraichtalWetterApiStatusSensor(CoordinatorEntity, SensorEntity):
 
     _attr_has_entity_name = True
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _attr_icon = "mdi:api"
     _attr_translation_key = "api_status"
 
     # A sensor state longer than this is rejected by the state machine, and the

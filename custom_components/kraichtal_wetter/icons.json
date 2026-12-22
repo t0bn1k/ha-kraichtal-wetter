@@ -1,0 +1,93 @@
+{
+  "entity": {
+    "sensor": {
+      "temp": {
+        "default": "mdi:thermometer"
+      },
+      "feels_like": {
+        "default": "mdi:thermometer-lines"
+      },
+      "dewpoint": {
+        "default": "mdi:water-percent"
+      },
+      "humidity": {
+        "default": "mdi:water-percent"
+      },
+      "pressure": {
+        "default": "mdi:gauge"
+      },
+      "wind": {
+        "default": "mdi:weather-windy"
+      },
+      "wind_dir": {
+        "default": "mdi:compass"
+      },
+      "gust_max": {
+        "default": "mdi:weather-windy"
+      },
+      "solar": {
+        "default": "mdi:weather-sunny"
+      },
+      "rain": {
+        "default": "mdi:weather-rainy"
+      },
+      "tmax_today": {
+        "default": "mdi:thermometer-high"
+      },
+      "tmin_today": {
+        "default": "mdi:thermometer-low"
+      },
+      "rain_today": {
+        "default": "mdi:weather-rainy"
+      },
+      "pop_today": {
+        "default": "mdi:umbrella-outline"
+      },
+      "tmax_tomorrow": {
+        "default": "mdi:thermometer-high"
+      },
+      "tmin_tomorrow": {
+        "default": "mdi:thermometer-low"
+      },
+      "rain_tomorrow": {
+        "default": "mdi:weather-rainy"
+      },
+      "pop_tomorrow": {
+        "default": "mdi:umbrella-outline"
+      },
+      "warnings": {
+        "default": "mdi:alarm"
+      },
+      "obs_date": {
+        "default": "mdi:calendar"
+      },
+      "obs_time": {
+        "default": "mdi:clock"
+      },
+      "realtime": {
+        "default": "mdi:clock-fast"
+      },
+      "station_today_tmax": {
+        "default": "mdi:thermometer-high"
+      },
+      "station_today_tmin": {
+        "default": "mdi:thermometer-low"
+      },
+      "station_today_gust": {
+        "default": "mdi:weather-windy"
+      },
+      "station_today_wind_max": {
+        "default": "mdi:weather-windy"
+      },
+      "station_today_press_max": {
+        "default": "mdi:gauge"
+      },
+      "station_today_press_min": {
+        "default": "mdi:gauge"
+      },
+      "api_status": {
+        "default": "mdi:api"
+      }
+    }
+  }
+}
