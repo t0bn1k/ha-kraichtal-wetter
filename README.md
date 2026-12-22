@@ -151,10 +151,6 @@ Die Bilder zeigen Beispieldaten. Die Entity-IDs gelten für eine deutschsprachig
 - **Abfrageintervall:** über `⋯ → Optionen` einstellbar, mindestens fünf Minuten. Häufiger lohnt nicht, denn die API liefert ohnehin nur alle fünf Minuten neue Daten.
 - **Neuer API-Key:** Lehnt die API deinen Key ab, fragt Home Assistant unter `Einstellungen → Geräte & Dienste` von selbst nach einem neuen. Von dir aus änderst du ihn dort über `⋯ → Neu konfigurieren`.
 
-## Upgrade auf 0.14.0
-
-Der Sensor **Außentemperatur** meldet nur noch gemessene Werte. Hat die Station keinen Messwert, steht er auf „unbekannt“ statt auf einem Prognosewert. Prüfe Automationen und Templates, die ihn nutzen. Die Wetter-Entität zeigt den Prognosewert weiterhin an.
-
 ## Hilfe und Fehler melden
 
 Wenn keine Werte ankommen, sieh zuerst auf den Sensor **API-Status** am Gerät: Er nennt den Grund, etwa einen ungültigen Key oder eine nicht erreichbare API.
