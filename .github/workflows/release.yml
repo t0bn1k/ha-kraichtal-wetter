@@ -15,18 +15,32 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Extract changelog for tag
-        id: changelog
+      - name: Check that the manifest matches the tag
         run: |
-          TAG=${GITHUB_REF#refs/tags/}
-          TAG_NO_V=${TAG#v}
-          # Extract the changelog section for the tag; fallback to full CHANGELOG.md
-          awk -v tag="$TAG_NO_V" 'index($0, "## [" tag "]") == 1 {p=1; next} /^## \[/{p=0} p{print}' CHANGELOG.md > release_notes.md || true
-          if [ ! -s release_notes.md ]; then cat CHANGELOG.md > release_notes.md; fi
-          echo "Generated release_notes.md"
+          # HACS and the Marketplace compare the installed manifest version with
+          # the release tag; a mismatch would offer the same update forever.
+          VERSION=${GITHUB_REF_NAME#v}
+          MANIFEST=$(jq -r .version custom_components/kraichtal_wetter/manifest.json)
+          if [ "$MANIFEST" != "$VERSION" ]; then
+            echo "::error::manifest.json has version $MANIFEST, the tag says $VERSION"
+            exit 1
+          fi
+
+      - name: Extract changelog for tag
+        run: |
+          TAG_NO_V=${GITHUB_REF_NAME#v}
+          awk -v tag="$TAG_NO_V" 'index($0, "## [" tag "]") == 1 {p=1; next} /^## \[/{p=0} p{print}' CHANGELOG.md > release_notes.md
+          # Users read this text in their update dialog, so a missing entry stops
+          # the release instead of publishing the whole changelog.
+          if ! grep -q '[^[:space:]]' release_notes.md; then
+            echo "::error::CHANGELOG.md has no entry for $TAG_NO_V"
+            exit 1
+          fi
 
       - name: Create GitHub Release
-        uses: ncipollo/release-action@v1
+        # Pinned to a commit: this job can write to the repository, and a tag
+        # can be moved. Dependabot keeps the hash and the comment current.
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
         with:
           tag: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
