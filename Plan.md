@@ -1,6 +1,6 @@
 # Plan
 
-Stand: 22.12.2026 · veröffentlicht: 0.13.3 · API v1.5
+Stand: 22.12.2026 · veröffentlicht: 0.14.0 · API v1.5
 
 Dieses Dokument hält **Reihenfolge, Stand und Entscheidungen** fest. Was die API liefert, steht in [`docs/API.md`](docs/API.md) — dort nachsehen, bevor ein Punkt umgesetzt wird (siehe `AGENTS.md`). Erledigtes abhaken und die Version dazuschreiben.
 
@@ -24,7 +24,8 @@ Dieses Dokument hält **Reihenfolge, Stand und Entscheidungen** fest. Was die AP
 | 16 | README für Anwender, HACS-Standardkatalog | veröffentlicht | 0.13.1 |
 | 17 | Vorbereitung auf den Marketplace (HA 2026.11) | veröffentlicht | 0.13.2 |
 | 18 | Fehler aus der Durchsicht vom 22.12.2026 | veröffentlicht | 0.13.3 |
-| 19 | Key-Verwaltung: Reconfigure, verdeckte Eingabe | umgesetzt, Release offen | – |
+| 19 | Key-Verwaltung: Reconfigure, verdeckte Eingabe | veröffentlicht | 0.14.0 |
+| 20 | Außentemperatur nur aus Messwerten, `icons.json` | veröffentlicht | 0.14.0 |
 | – | ETag / `If-None-Match` | verworfen | – |
 
 ## 1. Niederschlag und Prognose-Sensoren korrigieren
@@ -295,7 +296,16 @@ Der Betreiber hat am 17.09.2026 auf unsere Anregung hin zugesagt, neben `label` 
 - [x] `async_step_reconfigure`, gemeinsam mit dem Reauth in `_async_step_new_key()`; der gespeicherte Key wird nicht vorbelegt
 - [x] Passwortfeld, Leerzeichen und Zeilenumbrüche am Rand werden entfernt
 - [x] `single_config_entry` im Manifest: Ein zweiter Eintrag wird vor dem Formular abgelehnt, nicht erst danach
-- [ ] Release
+- [x] Release 0.14.0 (22.12.2026)
+
+## 20. Außentemperatur nur aus Messwerten, `icons.json`
+
+**Warum:** Ohne Messwert füllt die API `temp` aus der Prognose (`temp_source: forecast`). Das Attribut aus Punkt 2 machte das sichtbar, der Wert ging trotzdem als Messung in die Langzeitstatistik.
+
+- [x] Bei `temp_source: forecast` meldet der Sensor „unbekannt“; die Wetter-Entität zeigt den Ersatzwert weiter, sie führt keine Statistik (#26)
+- [x] Fehlt `temp_source`, bleibt der Wert. Für `feels_like` und die übrigen Felder nennt die API keine Quelle, sie bleiben unverändert
+- [x] Icons der Sensoren in `icons.json`; das Zustandsattribut `icon` entfällt dadurch (#24)
+- [x] Release 0.14.0 (22.12.2026)
 
 ## Verworfen
 
