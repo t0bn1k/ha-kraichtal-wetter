@@ -1,6 +1,6 @@
 # Plan
 
-Stand: 22.12.2026 · veröffentlicht: 0.15.0 · API v1.5
+Stand: 27.12.2026 · veröffentlicht: 0.15.1 · API v1.5
 
 Dieses Dokument hält **Reihenfolge, Stand und Entscheidungen** fest. Was die API liefert, steht in [`docs/API.md`](docs/API.md) — dort nachsehen, bevor ein Punkt umgesetzt wird (siehe `AGENTS.md`). Erledigtes abhaken und die Version dazuschreiben.
 
@@ -28,6 +28,7 @@ Dieses Dokument hält **Reihenfolge, Stand und Entscheidungen** fest. Was die AP
 | 20 | Außentemperatur nur aus Messwerten, `icons.json` | veröffentlicht | 0.14.0 |
 | 21 | Fehlerhafte API-Werte abfangen | veröffentlicht | 0.15.0 |
 | 22 | Sensor „Letzte Messung“ | veröffentlicht | 0.15.0 |
+| 23 | Diagnose: Key auch aus Texten der API-Antwort entfernen | veröffentlicht | 0.15.1 |
 | – | ETag / `If-None-Match` | verworfen | – |
 
 ## 1. Niederschlag und Prognose-Sensoren korrigieren
@@ -325,6 +326,13 @@ Der Betreiber hat am 17.09.2026 auf unsere Anregung hin zugesagt, neben `label` 
 - Was die API bei einem Ausfall der Station in `obs_date`/`obs_time` liefert, steht nicht in ihrer Doku. Die Beispielbedingung behandelt deshalb auch einen fehlenden Zeitpunkt als veraltet
 - [x] Doppelte Stunde im Oktober: die spätere, sofern sie nicht nach der Antwort liegt
 - [x] Release 0.15.0 (22.12.2026)
+
+## 23. Diagnose: Key auch aus Texten der API-Antwort entfernen
+
+**Warum:** Befund aus der Sicherheitsdurchsicht vom 27.12.2026, die sonst nichts ergab. In den API-Daten wurden nur Felder nach ihrem Namen geschwärzt. Vorsorge, denn Nutzer hängen die Datei an öffentliche Issues an; dass die API den Key zurückschickt, ist nicht bekannt.
+
+- [x] Key aus allen Texten der API-Daten entfernen, auf jeder Verschachtelungsebene, mit Test
+- [x] Release 0.15.1 (27.12.2026)
 
 ## Verworfen
 

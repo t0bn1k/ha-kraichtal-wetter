@@ -2,6 +2,15 @@
 
 Alle signifikanten Änderungen an dieser Integration werden hier festgehalten.
 
+## [0.15.1] - 2026-12-27
+### 🔒 Sicherheit
+- 🩺 „Diagnose herunterladen“ entfernt den API-Key jetzt auch dann, wenn er
+  mitten in einem Text der API-Antwort steht. Bisher wurden dort nur Felder
+  geschwärzt, die nach einem Key benannt sind. Das ist Vorsorge: Uns ist kein
+  Fall bekannt, in dem die API den Key zurückschickt.
+
+Nach dem Update ist nichts zu tun.
+
 ## [0.15.0] - 2026-12-22
 ### ✨ Hinzugefügt
 - 🕒 **Neuer Sensor „Letzte Messung“** mit dem Zeitpunkt, zu dem die Station
