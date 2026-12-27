@@ -21,7 +21,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # The action downloads hacs.json from raw.githubusercontent.com and
+      # reports a failed download as "invalid 'hacs.json' file" (27.12.2026).
+      # Only the second attempt decides, so a short outage stays green while a
+      # real problem still fails twice.
       - name: HACS validation
+        id: hacs
+        continue-on-error: true
+        uses: hacs/action@main
+        with:
+          category: integration
+
+      - name: Wait before retrying
+        if: steps.hacs.outcome == 'failure'
+        run: sleep 60
+
+      - name: HACS validation (retry)
+        if: steps.hacs.outcome == 'failure'
         uses: hacs/action@main
         with:
           category: integration
