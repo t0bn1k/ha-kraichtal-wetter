@@ -107,3 +107,24 @@ async def test_key_in_error_message(hass: HomeAssistant, config_entry: MockConfi
         "message": f"Update failed: {DEFAULT_API_URL}?key={REDACTED}",
     }
     assert API_KEY not in json.dumps(result)
+
+
+async def test_key_inside_api_payload(
+    hass: HomeAssistant, config_entry: MockConfigEntry, mock_api, api_response
+) -> None:
+    """The API echoing the key in some text must not reach a bug report."""
+    await setup_entry(hass, config_entry)
+    echo = f"requested with {API_KEY}"
+    config_entry.runtime_data.data = {
+        **api_response,
+        "debug": {"note": echo, "log": [{"line": echo}, 7, None], API_KEY: True},
+    }
+
+    result = await async_get_config_entry_diagnostics(hass, config_entry)
+
+    clean = f"requested with {REDACTED}"
+    assert result["api"] == {
+        **api_response,
+        "debug": {"note": clean, "log": [{"line": clean}, 7, None], REDACTED: True},
+    }
+    assert API_KEY not in json.dumps(result)
