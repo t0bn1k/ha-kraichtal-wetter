@@ -33,9 +33,17 @@ jobs:
           # Resolve the newest release first and install exactly that one. A
           # plain "pip install --upgrade" would silently pick the newest
           # release this Python supports and stay green on an old version.
-          version=$(curl -sf https://pypi.org/pypi/pytest-homeassistant-custom-component/json \
+          version=$(curl -sSf https://pypi.org/pypi/pytest-homeassistant-custom-component/json \
             | python -c "import json, sys; print(json.load(sys.stdin)['info']['version'])")
-          pip install "pytest-homeassistant-custom-component==${version}"
+          # Install everything else in the versions Home Assistant itself
+          # pins, as a real installation does. Without them pip takes the
+          # newest release of each dependency, and one incompatible package
+          # hides whether Home Assistant broke anything (habluetooth 10).
+          pip install --no-deps "pytest-homeassistant-custom-component==${version}"
+          ha=$(python -c "from importlib.metadata import requires; print(next(r for r in requires('pytest-homeassistant-custom-component') if r.startswith('homeassistant==')))")
+          pip install --no-deps "${ha}"
+          constraints=$(python -c "from importlib.metadata import distribution; print(distribution('homeassistant').locate_file('homeassistant/package_constraints.txt'))")
+          pip install -c "${constraints}" "pytest-homeassistant-custom-component==${version}"
 
       - name: Record versions under test
         run: |
@@ -44,7 +52,7 @@ jobs:
           {
             echo "### Versions under test"
             echo '```'
-            pip show pytest-homeassistant-custom-component homeassistant | grep -E "^(Name|Version):"
+            pip show pytest-homeassistant-custom-component homeassistant habluetooth | grep -E "^(Name|Version):"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
