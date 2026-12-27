@@ -33,6 +33,17 @@ def _redactor(api_key: str | None):
     return redact
 
 
+def _redact_nested(value: Any, redact: Callable[[str], str]) -> Any:
+    """Apply `redact` to every string in a JSON structure, names included."""
+    if isinstance(value, str):
+        return redact(value)
+    if isinstance(value, dict):
+        return {_redact_nested(k, redact): _redact_nested(v, redact) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_redact_nested(item, redact) for item in value]
+    return value
+
+
 def _coordinator_info(
     coordinator: DataUpdateCoordinator[dict], redact: Callable[[str], str]
 ) -> dict[str, Any]:
@@ -108,9 +119,10 @@ async def async_get_config_entry_diagnostics(
         "coordinator": _coordinator_info(coordinator, redact) if coordinator else None,
         # Weather data carries nothing personal, but the redaction runs over it
         # too: it costs nothing, and a field the API may add later cannot then
-        # quietly carry the key into a bug report.
+        # quietly carry the key into a bug report. Both passes are needed, by
+        # field name and by value, as for the entry data above.
         "api": (
-            async_redact_data(coordinator.data, TO_REDACT)
+            _redact_nested(async_redact_data(coordinator.data, TO_REDACT), redact)
             if coordinator and isinstance(coordinator.data, dict)
             else None
         ),
